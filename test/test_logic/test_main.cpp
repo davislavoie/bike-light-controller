@@ -235,13 +235,16 @@ void test_hud_dims_at_night_only() {
 
 void test_rear_brake_flashes_with_strobes() {
     const auto SP = StrobePattern::SteadyPulse, DF = StrobePattern::DaytimeFlash, DB = StrobePattern::DoubleFlash;
-    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, 40));    // flash
-    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, REAR_FLASH_MS - 1));   // held past the headlight flash
-    TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, REAR_FLASH_MS));
-    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DB, 100));   // one pulse spans the double flash's gap
+    // Daytime: on REAR_LEAD_MS before each flash (the lamp lags), for REAR_FLASH_MS in all.
+    const uint32_t lead = FLASH_PERIOD_MS - REAR_LEAD_MS, off = REAR_FLASH_MS - REAR_LEAD_MS;
+    TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, lead - 1));
+    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, lead));      // ahead of the next flash
+    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, 40));        // through the flash
+    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, off - 1));
+    TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, off));
+    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DB, DOUBLE_PERIOD_MS - REAR_LEAD_MS));  // ahead of the double flash
     TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, 400));  // dark
     TEST_ASSERT_TRUE(rearBrakeOn(true, HeadMode::Strobe, DF, 400));    // braking overrides: solid
-    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DB, 180));   // double flash, second flash
     TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, SP, 50));    // night strobe: flash with the pulse
     TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, SP, 500));  // ...dark between pulses
     TEST_ASSERT_TRUE(rearBrakeOn(true, HeadMode::Strobe, SP, 500));    // braking overrides: solid

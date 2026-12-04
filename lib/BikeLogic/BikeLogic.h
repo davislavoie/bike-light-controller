@@ -139,9 +139,10 @@ constexpr uint32_t PULSE_PERIOD_MS = 1000, PULSE_ON_MS = 100;  // steady + full-
 constexpr uint16_t PULSE_LEVELS[3][2] = {{DUTY_LOW, 250}, {DUTY_MED, 500}, {500, 1000}};
 constexpr uint32_t FLASH_PERIOD_MS = 750, FLASH_ON_MS = 80;    // sharp flash, dark between
 constexpr uint32_t DOUBLE_PERIOD_MS = 1000;                    // 60 on, 100 off, 60 on, rest off
-// Rear brake on-time per daytime flash, from the flash's start. The lamp missed 60-80 ms
+// Rear brake pulse per daytime flash (one per double flash). The lamp misses 60-80 ms
 // pulses (every other flash, runner start-up glow), so hold it longer than the headlight flash.
-constexpr uint32_t REAR_FLASH_MS = 300;  // 200 ms still missed some; also spans the whole double flash (0-220 ms)
+constexpr uint32_t REAR_FLASH_MS = 300;  // 200 ms still missed some
+constexpr uint32_t REAR_LEAD_MS = 200;   // the lamp takes ~200 ms to light: start the pulse this early
 
 class StrobeSelector {
 public:
@@ -204,12 +205,13 @@ inline bool dayStrobe(HeadMode m, StrobePattern p) {
 inline bool rearTailOn(HeadMode m, StrobePattern p) { return !dayStrobe(m, p); }
 
 // Rear brake light: solid while braking; otherwise it flashes with any strobe (its pulse at
-// night; by day REAR_FLASH_MS from each flash's start, one pulse spanning a double flash).
+// night; by day one REAR_FLASH_MS pulse per flash, starting REAR_LEAD_MS early so the lamp,
+// which lags, lights with the headlight).
 inline bool rearBrakeOn(bool braking, HeadMode m, StrobePattern p, uint32_t now) {
     if (braking) return true;
     if (m != HeadMode::Strobe) return false;
     if (p == StrobePattern::SteadyPulse) return now % PULSE_PERIOD_MS < PULSE_ON_MS;
-    return now % (p == StrobePattern::DaytimeFlash ? FLASH_PERIOD_MS : DOUBLE_PERIOD_MS) < REAR_FLASH_MS;
+    return (now + REAR_LEAD_MS) % (p == StrobePattern::DaytimeFlash ? FLASH_PERIOD_MS : DOUBLE_PERIOD_MS) < REAR_FLASH_MS;
 }
 
 }  // namespace bike
