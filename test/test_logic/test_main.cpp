@@ -243,6 +243,8 @@ void test_rear_brake_flashes_with_strobes() {
     TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, off - 1));
     TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, off));
     TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DB, DOUBLE_PERIOD_MS - REAR_LEAD_MS));  // ahead of the double flash
+    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DB, REAR_DOUBLE_MS - REAR_LEAD_MS - 1));  // held longer for the lamp's own double flash
+    TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DB, REAR_DOUBLE_MS - REAR_LEAD_MS));
     TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, 400));  // dark
     TEST_ASSERT_TRUE(rearBrakeOn(true, HeadMode::Strobe, DF, 400));    // braking overrides: solid
     TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, SP, 50));    // night strobe: flash with the pulse

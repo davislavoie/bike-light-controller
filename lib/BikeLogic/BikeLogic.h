@@ -143,6 +143,7 @@ constexpr uint32_t DOUBLE_PERIOD_MS = 1000;                    // 60 on, 100 off
 // pulses (every other flash, runner start-up glow), so hold it longer than the headlight flash.
 constexpr uint32_t REAR_FLASH_MS = 300;  // 200 ms still missed some
 constexpr uint32_t REAR_LEAD_MS = 200;   // the lamp takes ~200 ms to light: start the pulse this early
+constexpr uint32_t REAR_DOUBLE_MS = 500; // double flash: long enough for the lamp to play its own double-flash brake start-up
 
 class StrobeSelector {
 public:
@@ -211,7 +212,8 @@ inline bool rearBrakeOn(bool braking, HeadMode m, StrobePattern p, uint32_t now)
     if (braking) return true;
     if (m != HeadMode::Strobe) return false;
     if (p == StrobePattern::SteadyPulse) return now % PULSE_PERIOD_MS < PULSE_ON_MS;
-    return (now + REAR_LEAD_MS) % (p == StrobePattern::DaytimeFlash ? FLASH_PERIOD_MS : DOUBLE_PERIOD_MS) < REAR_FLASH_MS;
+    bool single = p == StrobePattern::DaytimeFlash;
+    return (now + REAR_LEAD_MS) % (single ? FLASH_PERIOD_MS : DOUBLE_PERIOD_MS) < (single ? REAR_FLASH_MS : REAR_DOUBLE_MS);
 }
 
 }  // namespace bike
