@@ -141,7 +141,7 @@ constexpr uint32_t FLASH_PERIOD_MS = 750, FLASH_ON_MS = 80;    // sharp flash, d
 constexpr uint32_t DOUBLE_PERIOD_MS = 1000;                    // 60 on, 100 off, 60 on, rest off
 // Rear brake on-time per daytime flash, from the flash's start. The lamp missed 60-80 ms
 // pulses (every other flash, runner start-up glow), so hold it longer than the headlight flash.
-constexpr uint32_t REAR_FLASH_MS = 200;
+constexpr uint32_t REAR_FLASH_MS = 300;  // 200 ms still missed some; also spans the whole double flash (0-220 ms)
 
 class StrobeSelector {
 public:
