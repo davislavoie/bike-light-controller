@@ -169,11 +169,24 @@ def sheet_mcu():
 # (INPUT_PULLUP) and are debounced / averaged in firmware.
 def sheet_hud():
     d = drawing()
-    for x, sig, lbl in [(2, "BRAKE_L", "SW2 brake lever L (NC)\nJ3 pins 1 / 2"), (8, "BRAKE_R", "SW3 brake lever R (NC)\nJ3 pins 3 / 4")]:
-        d += elm.Dot().at((x, 0))
-        net(d, (x, 0), sig, "left", 0.5)
-        d += elm.Button(nc=True).down().at((x, 0)).label(lbl, loc="bot")
-        gnd(d, d.here)
+    # J3: both brake levers on one Nano-Fit 2×2. Each NC lever switch loops between its signal and GND pin.
+    j3_pins = [("1 BRAKE_L", "BRAKE_L"), ("2 GND", "GND"), ("3 BRAKE_R", "BRAKE_R"), ("4 GND", "GND")]
+    pins = ([elm.IcPin(name=n, side="left", anchorname=f"L{k}") for k, (n, _) in reversed(list(enumerate(j3_pins)))] +
+            [elm.IcPin(name="", side="right", anchorname=f"R{k}") for k in reversed(range(len(j3_pins)))])
+    d += (j3 := elm.Ic(pins=pins, pinspacing=1.4, edgepadH=0.5, size=(3.0, 5.2)).right().anchor("L0").at((7, 2.5))
+          .label("J3  Nano-Fit 2×2", loc="top", ofst=0.2))
+    for k, (_, n) in enumerate(j3_pins):
+        at = getattr(j3, f"R{k}")
+        if n == "GND":
+            d += elm.Line().right().at(at).length(0.75)
+            gnd(d, d.here)
+        else:
+            net(d, at, n, "right", 0.75)
+    for sig_k, gnd_k, lbl in [(0, 1, "SW2 brake\nlever L (NC)"), (2, 3, "SW3 brake\nlever R (NC)")]:
+        top, bot = getattr(j3, f"L{sig_k}"), getattr(j3, f"L{gnd_k}")
+        d += elm.Line().left().at(top).length(2)
+        d += elm.Button(nc=True).down().toy(bot[1]).label(lbl, loc="top")
+        d += elm.Line().to(bot)
 
     # Headlight switch: ON-OFF-ON, common to GND, each throw to a pulled-up GPIO
     y = -5
@@ -217,7 +230,6 @@ def sheet_hud():
 
     note(d, (-1, y - 7.4),
          "Inputs use the RP2040 internal pull-ups (INPUT_PULLUP) and are debounced in firmware. BRIGHT_LO and BRIGHT_HI both HIGH = medium.\n"
-         "Both levers plug into J3 (Nano-Fit 2×2): 1 BRAKE_L · 2 GND · 3 BRAKE_R · 4 GND.\n"
          "Brake = BRAKE_L and BRAKE_R both HIGH (levers squeezed, NC contacts open). A cut wire also reads HIGH, so the brake light fails on.\n"
          "HEAD_ON and HEAD_STROBE both HIGH = headlight off.  D3–D6 form the 4-bar battery gauge (D3 = first bar). Use diffused LEDs behind the PETG window.")
     return d
