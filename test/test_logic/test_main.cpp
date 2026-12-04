@@ -96,6 +96,16 @@ void test_long_squeeze_then_tap_is_not_double() {
     TEST_ASSERT_EQUAL(Gesture::None, s.last);
 }
 
+void test_braking_squeezes_are_never_taps() {
+    Sim s;
+    s.run(SINGLE_BRAKE_MS + 5, true, false);  // just long enough to brake
+    s.run(50, false, false);
+    s.run(SINGLE_BRAKE_MS + 5, true, false);
+    s.run(50, false, false);
+    TEST_ASSERT_TRUE(s.sawBrake);
+    TEST_ASSERT_EQUAL(Gesture::None, s.last);  // two short brakes don't toggle a blinker
+}
+
 void test_turn_state_machine() {
     Turn t = Turn::Off;
     t = applyGesture(t, Gesture::ToggleLeft);
@@ -276,6 +286,7 @@ int main() {
     RUN_TEST(test_slow_second_tap_is_not_double);
     RUN_TEST(test_mixed_sides_is_not_double);
     RUN_TEST(test_long_squeeze_then_tap_is_not_double);
+    RUN_TEST(test_braking_squeezes_are_never_taps);
     RUN_TEST(test_turn_state_machine);
     RUN_TEST(test_battery_bars);
     RUN_TEST(test_battery_hysteresis);
