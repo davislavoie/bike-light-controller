@@ -170,10 +170,10 @@ def sheet_mcu():
 def sheet_hud():
     d = drawing()
     # J3: both brake levers on one Nano-Fit 2×2. Each NC lever switch loops between its signal and GND pin.
-    j3_pins = [("1 BRAKE_L", "BRAKE_L"), ("2 GND", "GND"), ("3 BRAKE_R", "BRAKE_R"), ("4 GND", "GND")]
+    j3_pins = [("1 BRAKE_L BLK", "BRAKE_L"), ("2 GND WHT", "GND"), ("3 BRAKE_R BLU", "BRAKE_R"), ("4 GND WHT", "GND")]
     pins = ([elm.IcPin(name=n, side="left", anchorname=f"L{k}") for k, (n, _) in reversed(list(enumerate(j3_pins)))] +
             [elm.IcPin(name="", side="right", anchorname=f"R{k}") for k in reversed(range(len(j3_pins)))])
-    d += (j3 := elm.Ic(pins=pins, pinspacing=1.4, edgepadH=0.5, size=(3.0, 5.2)).right().anchor("L0").at((7, 2.5))
+    d += (j3 := elm.Ic(pins=pins, pinspacing=1.4, edgepadH=0.5, size=(3.8, 5.2)).right().anchor("L0").at((7, 2.5))
           .label("J3  Nano-Fit 2×2", loc="top", ofst=0.2))
     for k, (_, n) in enumerate(j3_pins):
         at = getattr(j3, f"R{k}")
