@@ -8,7 +8,7 @@ namespace bike {
 // ---- Tunable timing (ms)
 constexpr uint32_t TAP_MAX_MS = 250;           // a squeeze shorter than this is a tap
 constexpr uint32_t DOUBLE_TAP_WINDOW_MS = 400; // second tap must start within this of the first
-constexpr uint32_t SINGLE_BRAKE_MS = 400;      // one lever held this long = brake
+constexpr uint32_t SINGLE_BRAKE_MS = 200;      // one lever held this long = brake (400 felt too slow)
 
 // ---- Lever gestures --------------------------------------------------------
 // Feed debounced lever states every loop. "Squeezed" = NC contact open.
