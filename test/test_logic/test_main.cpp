@@ -236,6 +236,9 @@ void test_hud_dims_at_night_only() {
 void test_rear_brake_flashes_with_strobes() {
     const auto SP = StrobePattern::SteadyPulse, DF = StrobePattern::DaytimeFlash, DB = StrobePattern::DoubleFlash;
     TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, 40));    // flash
+    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DF, REAR_FLASH_MS - 1));   // held past the headlight flash
+    TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, REAR_FLASH_MS));
+    TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DB, 100));   // one pulse spans the double flash's gap
     TEST_ASSERT_FALSE(rearBrakeOn(false, HeadMode::Strobe, DF, 400));  // dark
     TEST_ASSERT_TRUE(rearBrakeOn(true, HeadMode::Strobe, DF, 400));    // braking overrides: solid
     TEST_ASSERT_TRUE(rearBrakeOn(false, HeadMode::Strobe, DB, 180));   // double flash, second flash
